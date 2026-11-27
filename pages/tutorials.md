@@ -2,7 +2,7 @@
 
 Add a character, a stage, and a song with its own week. Every file format and folder below comes from the LuaSlice source and the bundled base-game assets (`assets/gameplay/...`, `assets/ui/story-mode/levels`).
 
-> These tutorials are written from the source, not play-tested in-game yet. If a step doesn't work, check the game's log first, and tell me so I can correct the page.
+> These tutorials are written from the source, not play-tested in-game yet. If a step doesn't work, check the game's log first, and report it so the page can be corrected.
 
 All three go inside a mod folder. If you don't have one yet, follow [Your first script](#first-script) steps 1 and 2 to make `mods/my-mod/` with its `_polymod_meta.json`, and enable it in the Mods menu.
 

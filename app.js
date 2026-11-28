@@ -1,7 +1,7 @@
 (function () {
   var W = window.WIKI;
   var $ = function (s) { return document.querySelector(s); };
-  var doc = $('#doc'), nav = $('#nav'), pager = $('#pager');
+  var doc = $('#doc'), nav = $('#nav'), pager = $('#pager'), toc = $('#toc');
   var results = $('#results'), q = $('#q'), body = document.body;
   var order = [];
   var current = null;
@@ -13,6 +13,40 @@
     return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
   }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (ok, fail) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var good = false;
+      try { good = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      good ? ok() : fail();
+    });
+  }
+
+  var toast = $('#toast'), toastTimer = 0;
+  function showToast(msg, action, onAction, sticky) {
+    clearTimeout(toastTimer);
+    toast.innerHTML = '';
+    var span = document.createElement('span');
+    span.textContent = msg;
+    toast.appendChild(span);
+    if (action) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = action;
+      b.addEventListener('click', function () { toast.hidden = true; onAction(); });
+      toast.appendChild(b);
+    }
+    toast.hidden = false;
+    if (!sticky) toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
+  }
 
   function buildNav() {
     var html = '';
@@ -92,7 +126,7 @@
       btn.addEventListener('click', function () {
         var text = code.textContent;
         var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+        copyText(text).then(done, function () { btn.textContent = 'Failed'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); });
       });
       bar.appendChild(label);
       bar.appendChild(btn);
@@ -112,11 +146,35 @@
       (next ? '<a class="next" href="#' + next + '"><small>Next</small>' + esc(W.pages[next].title) + '</a>' : '<span></span>');
   }
 
+  var spy = null;
+  function buildToc() {
+    if (spy) { spy.disconnect(); spy = null; }
+    var heads = doc.querySelectorAll('h2');
+    if (heads.length < 2) { toc.hidden = true; toc.innerHTML = ''; return; }
+    var html = '<p>On this page</p><ul>';
+    heads.forEach(function (h) {
+      var label = h.textContent.replace(/#$/, '');
+      html += '<li><a href="#' + current + '/' + h.id + '" data-sec="' + h.id + '">' + esc(label.trim()) + '</a></li>';
+    });
+    toc.innerHTML = html + '</ul>';
+    toc.hidden = false;
+    if (!('IntersectionObserver' in window)) return;
+    var links = toc.querySelectorAll('a');
+    spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.dataset.sec === en.target.id); });
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+    heads.forEach(function (h) { spy.observe(h); });
+  }
+
   function render(id) {
     current = id;
     doc.innerHTML = marked.parse(W.pages[id].md, { gfm: true });
     decorate();
     buildPager();
+    buildToc();
     nav.querySelectorAll('a').forEach(function (a) {
       var on = a.dataset.id === id;
       a.classList.toggle('on', on);
@@ -144,6 +202,7 @@
   }
   $('#menu-btn').addEventListener('click', function () { body.classList.contains('menu-open') ? closeMenu() : openMenu(); });
   $('#scrim').addEventListener('click', closeMenu);
+  $('#search-btn').addEventListener('click', function () { openMenu(); q.focus(); });
 
   var index = [];
   function buildIndex() {
@@ -161,6 +220,14 @@
       });
       flush();
     });
+  }
+
+  function mark(text, words) {
+    var parts = words.filter(Boolean).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    if (!parts.length) return esc(text);
+    return text.split(new RegExp('(' + parts.join('|') + ')', 'gi')).map(function (piece, i) {
+      return i % 2 ? '<mark>' + esc(piece) + '</mark>' : esc(piece);
+    }).join('');
   }
 
   function search(term) {
@@ -185,7 +252,7 @@
       var e = h.e, t = e.text, at = t.toLowerCase().indexOf(words[0]);
       var snip = at < 0 ? '' : (at > 30 ? '…' : '') + t.slice(Math.max(0, at - 30), at + 70).replace(/[`#*|]/g, '');
       var sec = e.head === e.page ? '' : '/' + slug(e.head);
-      return '<li><a href="#' + e.id + sec + '"><b>' + esc(e.head) + '</b><small>' + esc(e.page) + '</small><span>' + esc(snip) + '</span></a></li>';
+      return '<li><a href="#' + e.id + sec + '"><b>' + mark(e.head, words) + '</b><small>' + esc(e.page) + '</small><span>' + mark(snip, words) + '</span></a></li>';
     }).join('') + '</ul>';
   }
 
@@ -209,6 +276,8 @@
   var themeBtn = $('#theme-btn');
   function syncTheme() {
     themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+    var tc = document.documentElement.dataset.theme === 'dark' ? '#05050c' : '#f1f3fb';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', tc); });
   }
   themeBtn.addEventListener('click', function () {
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -217,13 +286,82 @@
     syncTheme();
   });
 
+  var toTop = $('#to-top'), bar = $('#progress'), ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var y = scrollY;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    toTop.hidden = y < 600;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) document.documentElement.classList.add('standalone');
+
+  var installBtn = $('#install-btn'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; installBtn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () {
+    installBtn.hidden = true;
+    showToast('LuaSlice Wiki installed');
+  });
+
+  window.addEventListener('offline', function () { body.classList.add('offline'); showToast('You are offline. Cached pages still work.'); });
+  window.addEventListener('online', function () { body.classList.remove('offline'); showToast('Back online'); });
+  if (navigator.onLine === false) body.classList.add('offline');
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    var offerUpdate = function (worker) {
+      showToast('A new version of the wiki is ready.', 'Update', function () { worker.postMessage('skipWaiting'); }, true);
+    };
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed') {
+              if (navigator.serviceWorker.controller) offerUpdate(nw);
+              else showToast('Ready to work offline');
+            }
+          });
+        });
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update(); });
+      }).catch(function () {});
+    });
+  }
+
+  if (W.version) $('#ver').textContent = 'LuaSlice ' + W.version;
+
   buildNav();
   buildIndex();
   syncTheme();
+  onScroll();
   window.addEventListener('hashchange', route);
   route();
   var intro = $('#intro');
-  if (intro) {
+  try { sessionStorage.setItem('luaslice-wiki-intro', '1'); } catch (e) {}
+  if (intro && document.documentElement.classList.contains('no-intro')) {
+    intro.remove();
+  } else if (intro) {
     intro.addEventListener('animationend', function (e) { if (e.animationName === 'introExit') intro.remove(); });
     var skipIntro = function () { intro.classList.add('leave'); };
     intro.addEventListener('click', skipIntro);

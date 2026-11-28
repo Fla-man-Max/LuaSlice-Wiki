@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "LuaSlice Wiki",
+  "short_name": "LuaSlice",
+  "description": "Docs for the LuaSlice FNF engine: Lua API, Psych Lua API, mod install and tutorials.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#05050c",
+  "categories": ["books", "developer", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "LuaSlice Lua API", "short_name": "Lua API", "url": "./#api-overview", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Psych Lua API", "short_name": "Psych API", "url": "./#psych-guide", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tutorials", "url": "./#tutorials", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

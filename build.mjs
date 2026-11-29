@@ -61,6 +61,7 @@ const psychVersions = psych.sections.filter((s) => /^\[\d/.test(s.title)).map((s
 
 const pages = {
   home: ['Home', hand('home')],
+  'preview-releases': ['Preview releases', hand('preview-releases')],
   install: ['Installing mods', `# Installing mods\n\n${demote(installing)}`],
   'first-script': ['Your first script', hand('first-script')],
   tutorials: ['Tutorials', hand('tutorials')],
@@ -107,7 +108,7 @@ const pages = {
 
 
 const groups = [
-  ['Start here', ['home', 'install', 'first-script', 'tutorials']],
+  ['Start here', ['home', 'preview-releases', 'install', 'first-script', 'tutorials']],
   ['LuaSlice Lua API', ['api-overview', 'api-hooks', 'api-helpers', 'api-raw', 'api-examples', 'api-chart-events', 'api-whatsnew', 'api-errors']],
   ['Psych Lua API', ['psych-guide', 'psych-examples', 'psych-callbacks', 'psych-diff']],
   ['Reference', ['changelog-engine', 'changelog-psych']],

@@ -12,6 +12,7 @@ const W = win.WIKI;
 
 const names = {
   home: 'Home',
+  'preview-releases': 'Preview-releases',
   install: 'Installing-mods',
   'first-script': 'Your-first-script',
   tutorials: 'Tutorials',

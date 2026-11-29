@@ -11,6 +11,7 @@ LuaSlice is a Friday Night Funkin' engine based on V-Slice. You can write mods f
 
 ## Where to start
 
+- [Preview releases](#preview-releases): download the latest preview builds.
 - [Installing mods](#install): where the `mods` folder is on each platform.
 - [Your first script](#first-script): a small Lua script for the Tutorial song.
 - [Tutorials](#tutorials): adding a character, a stage, and a song with a week.

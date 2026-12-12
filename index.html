@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LuaSlice Wiki</title>
 <meta name="description" content="Docs for the LuaSlice FNF engine: Lua API, Psych Lua API, mod install and tutorials.">
-<meta name="theme-color" content="#05050c" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f1f3fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#03060f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef4ff" media="(prefers-color-scheme: light)">
 <meta name="application-name" content="LuaSlice Wiki">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,15 +22,24 @@
 <link rel="stylesheet" href="style.css">
 <script>
 try { var t = localStorage.getItem('luaslice-wiki-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
+try { var b = navigator.userAgentData && navigator.userAgentData.brands; if (b && b.some(function (x) { return /Chromium/.test(x.brand); })) document.documentElement.classList.add('chromium'); } catch (e) {}
 try { if (sessionStorage.getItem('luaslice-wiki-intro') === '1' || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) document.documentElement.classList.add('no-intro'); } catch (e) {}
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feBlend in="SourceGraphic" in2="g"/></filter>
+  </defs>
+</svg>
+<div class="world" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div>
+</div>
 <div id="progress" aria-hidden="true"></div>
 <div id="intro" aria-hidden="true"><img src="logo.png" alt=""></div>
 <a class="skip" href="#content">Skip to content</a>
 
-<header class="topbar">
+<header class="topbar glass prism">
   <button class="icon-btn" id="menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
   </button>
@@ -44,12 +53,13 @@ try { if (sessionStorage.getItem('luaslice-wiki-intro') === '1' || matchMedia('(
 
 <div class="scrim" id="scrim"></div>
 
-<aside class="sidebar" id="sidebar" aria-label="Wiki navigation">
+<aside class="sidebar glass prism" id="sidebar" aria-label="Wiki navigation">
   <a class="brand desktop-only" href="#home">
     <img class="side-logo" src="logo.png" alt="LuaSlice Engine">
     <span class="sr">LuaSlice Wiki home</span>
   </a>
   <div class="search">
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <label class="sr" for="q">Search the wiki</label>
     <input id="q" type="search" placeholder="Search docs" autocomplete="off" spellcheck="false">
     <kbd class="desktop-only" aria-hidden="true">/</kbd>
@@ -58,23 +68,33 @@ try { if (sessionStorage.getItem('luaslice-wiki-intro') === '1' || matchMedia('(
   <div id="results" hidden></div>
   <div class="side-foot">
     <button class="text-btn" id="install-btn" type="button" hidden>Install app</button>
-    <button class="text-btn" id="theme-btn" type="button">Light mode</button>
+    <button class="swap" id="theme-btn" type="button" aria-label="Switch to light mode">
+      <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+      <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+    </button>
     <p class="ver" id="ver"></p>
   </div>
 </aside>
 
 <main id="content" tabindex="-1">
   <article id="doc"></article>
+  <div class="skeleton" aria-hidden="true"><div class="sk h"></div><div class="sk w9"></div><div class="sk w8"></div><div class="sk w6"></div><div class="sk box"></div><div class="sk w8"></div><div class="sk w9"></div></div>
   <nav class="pager" id="pager" aria-label="Previous and next page"></nav>
 </main>
 
-<nav class="toc" id="toc" aria-label="On this page" hidden></nav>
+<nav class="toc glass prism" id="toc" aria-label="On this page" hidden></nav>
 
-<button class="to-top" id="to-top" type="button" aria-label="Back to top" hidden>
-  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 11l6-6 6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
-</button>
+<div class="fab" id="fab">
+  <div class="fab-goo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="fab-items">
+    <button type="button" id="fab-search" data-tip="Search" aria-label="Search the wiki" tabindex="-1"><svg width="18" height="18" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <button type="button" id="fab-theme" data-tip="Light / dark" aria-label="Switch theme" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    <button type="button" id="to-top" data-tip="Back to top" aria-label="Back to top" tabindex="-1"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 11l6-6 6 6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <button class="fab-main" id="fab-main" type="button" aria-label="More actions" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+</div>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="ai-note" role="note">AI helped build this website</div>
 

@@ -49,6 +49,8 @@ const api = split(need(join(SRC, 'changelogs', 'LuaSlice Lua API.md')));
 const psych = split(need(join(SRC, 'changelogs', 'CHANGELOG - PSYCH API.MD')));
 const engine = need(join(SRC, 'changelogs', 'CHANGELOG - ENGINE.md'));
 const installing = need(join(SRC, 'docs', 'INSTALLING_MODS.md'));
+const ios = need(join(SRC, 'docs', 'IOS.md'));
+const hud = need(join(SRC, 'docs', 'HUD-JSON.md'));
 const version = read(join(SRC, 'VersionUpdater.txt')).split('\n').map((l) => l.trim()).find((l) => /^v\d/.test(l)) || '';
 
 const handCache = {};
@@ -63,8 +65,10 @@ const pages = {
   home: ['Home', hand('home')],
   'preview-releases': ['Preview releases', hand('preview-releases')],
   install: ['Installing mods', `# Installing mods\n\n${demote(installing)}`],
+  ios: ['iPhone and iPad', ios],
   'first-script': ['Your first script', hand('first-script')],
   tutorials: ['Tutorials', hand('tutorials')],
+  'hud-files': ['HUD files', hud],
 
   'api-overview': ['Overview and folders', apiPage('LuaSlice Lua API: overview and folders',
     'The original LuaSlice API for `.lua` and `.luag` scripts. Where scripts live, how they load, and how reload works.',
@@ -108,7 +112,7 @@ const pages = {
 
 
 const groups = [
-  ['Start here', ['home', 'preview-releases', 'install', 'first-script', 'tutorials']],
+  ['Start here', ['home', 'preview-releases', 'install', 'ios', 'first-script', 'tutorials', 'hud-files']],
   ['LuaSlice Lua API', ['api-overview', 'api-hooks', 'api-helpers', 'api-raw', 'api-examples', 'api-chart-events', 'api-whatsnew', 'api-errors']],
   ['Psych Lua API', ['psych-guide', 'psych-examples', 'psych-callbacks', 'psych-diff']],
   ['Reference', ['changelog-engine', 'changelog-psych']],

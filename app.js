@@ -356,8 +356,11 @@
     el.dataset.lensKey = key;
     var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     var short = Math.min(w, h), bez = Math.min(64, short * 0.42), s = Math.round(bez * (short < 120 ? 0.7 : 1.5));
-    var old = document.getElementById(id);
-    if (old) old.remove();
+    var url = lensMap(w, h, r, bez), pre = new Image();
+    pre.onload = function () {
+      if (el.dataset.lensKey !== key) return;
+      var old = document.getElementById(id);
+      if (old) old.remove();
     var f = document.createElementNS(NS, 'filter');
     f.id = id;
     ['x', 'y'].forEach(function (a) { f.setAttribute(a, '0'); });
@@ -365,7 +368,7 @@
     f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse');
     f.setAttribute('color-interpolation-filters', 'sRGB');
     var fi = document.createElementNS(NS, 'feImage');
-    fi.setAttribute('href', lensMap(w, h, r, bez));
+    fi.setAttribute('href', url);
     fi.setAttribute('x', '0'); fi.setAttribute('y', '0'); fi.setAttribute('width', w); fi.setAttribute('height', h);
     fi.setAttribute('preserveAspectRatio', 'none'); fi.setAttribute('result', 'raw');
     f.appendChild(fi);
@@ -377,7 +380,9 @@
     fe(f, 'feColorMatrix', { in: 'ghost', type: 'matrix', values: '0 0 0 0 0  0.1 0.2 0.05 0 0  0.3 0.6 0.1 0 0  0 0 0 1 0', result: 'blue' });
     fe(f, 'feBlend', { in: 'main', in2: 'blue', mode: 'lighten' });
     lensDefs.appendChild(f);
-    el.style.backdropFilter = 'url(#' + id + ') blur(0.5px) saturate(170%) brightness(1.08)';
+      requestAnimationFrame(function () { el.style.backdropFilter = 'url(#' + id + ') blur(0.5px) saturate(170%) brightness(1.08)'; });
+    };
+    pre.src = url;
   }
   var lensWatch = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
     entries.forEach(function (en) { glassLens(en.target); });

@@ -1,4 +1,4 @@
-const VERSION = 'luaslice-wiki-v3';
+const VERSION = 'luaslice-wiki-v4';
 const CORE = [
   './',
   'index.html',

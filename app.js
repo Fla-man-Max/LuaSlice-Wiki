@@ -67,7 +67,7 @@
     });
     nav.innerHTML = html;
     nav.querySelectorAll('.grp-head').forEach(function (b) {
-      b.addEventListener('click', function () { setGroup(b.parentNode, !b.parentNode.classList.contains('open')); setTimeout(movePill, 520); });
+      b.addEventListener('click', function () { setGroup(b.parentNode, !b.parentNode.classList.contains('open')); movePill(); setTimeout(movePill, 520); });
     });
     pill = document.createElement('div');
     pill.className = 'lens glass off';
@@ -165,8 +165,8 @@
     var i = order.indexOf(current);
     var prev = order[i - 1], next = order[i + 1];
     pager.innerHTML =
-      (prev ? '<a class="prev" href="#' + prev + '"><small>Previous</small>' + esc(W.pages[prev].title) + '</a>' : '<span></span>') +
-      (next ? '<a class="next" href="#' + next + '"><small>Next</small>' + esc(W.pages[next].title) + '</a>' : '<span></span>');
+      (prev ? '<a class="prev glass prism" href="#' + prev + '"><small>Previous</small>' + esc(W.pages[prev].title) + '</a>' : '<span></span>') +
+      (next ? '<a class="next glass prism" href="#' + next + '"><small>Next</small>' + esc(W.pages[next].title) + '</a>' : '<span></span>');
   }
 
   var spy = null;
@@ -191,6 +191,7 @@
     if (!('IntersectionObserver' in window)) return;
     var links = toc.querySelectorAll('a');
     spy = new IntersectionObserver(function (entries) {
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) { onScroll(); return; }
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         links.forEach(function (a) { a.classList.toggle('on', a.dataset.sec === en.target.id); });
@@ -393,7 +394,7 @@
   function movePill() {
     if (!pill) return;
     var a = nav.querySelector('a.on');
-    if (!a || !a.offsetHeight) { pill.classList.add('off'); return; }
+    if (!a || !a.offsetHeight || !a.closest('.grp').classList.contains('open')) { pill.classList.add('off'); return; }
     pill.classList.remove('off');
     pill.style.height = a.offsetHeight + 'px';
     pill.style.transform = 'translateY(' + (a.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop) + 'px)';
@@ -431,6 +432,10 @@
 
   function render(id) {
     current = id;
+    if (lensDefs) Array.prototype.slice.call(lensDefs.children).forEach(function (f) {
+      var el = document.querySelector('[data-lens="' + f.id + '"]');
+      if (!el || !document.body.contains(el)) f.remove();
+    });
     doc.innerHTML = marked.parse(W.pages[id].md, { gfm: true });
     decorate();
     buildPager();
@@ -454,6 +459,7 @@
       if (on) { a.setAttribute('aria-current', 'page'); setGroup(a.closest('.grp'), true); } else a.removeAttribute('aria-current');
     });
     lensAll(doc);
+    lensAll(pager);
     setTimeout(movePill, 520);
     document.title = (id === 'home' ? '' : W.pages[id].title + ' · ') + 'LuaSlice Wiki';
   }
@@ -588,11 +594,13 @@
   $('#fab-theme').addEventListener('click', flipTheme);
   document.addEventListener('click', function (e) { if (!fab.contains(e.target)) setFab(false); });
 
-  var toTop = $('#to-top'), bar = $('#progress');
+  var toTop = $('#to-top');
   var onScroll = at60(function () {
-    var max = document.documentElement.scrollHeight - innerHeight;
-    var y = scrollY;
-    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    if (toc.hidden || scrollY + innerHeight < document.documentElement.scrollHeight - 4) return;
+    var links = toc.querySelectorAll('a');
+    if (!links.length) return;
+    links.forEach(function (a, i) { a.classList.toggle('on', i === links.length - 1); });
+    moveTocPill();
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);

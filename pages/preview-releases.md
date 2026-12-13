@@ -4,7 +4,7 @@ Early builds of the next LuaSlice update. They're rough, so expect bugs. The mai
 
 ## Preview #3
 
-- **Windows** (846 MB): [Download](https://github.com/Fla-man-Max/LuaSlice-Wiki/releases/download/preview-3/windows.zip). Unzip it and run `LuaSlice.exe`.
+- **Windows** (841 MB): [Download](https://github.com/Fla-man-Max/LuaSlice-Wiki/releases/download/preview-3/windows.zip). Unzip it and run `LuaSlice.exe`.
 - **Android** (869 MB): [Download](https://github.com/Fla-man-Max/LuaSlice-Wiki/releases/download/preview-3/android.zip). Unzip it and install `LuaSlice-release.apk`.
 - **Linux** (877 MB): [Download](https://github.com/Fla-man-Max/LuaSlice-Wiki/releases/download/preview-3/linux.zip). Unzip it and run `LuaSlice`.
 

@@ -388,6 +388,7 @@ main:focus, main:focus-visible { outline: none; }
 .toast .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .toast button { background: var(--blue); color: #fff; border: 0; border-radius: 999px; font: 600 13.5px var(--font); padding: 7px 14px; }
 .toast .x { background: transparent; color: var(--muted); padding: 4px 8px; font-size: 16px; }
+.toast span { white-space: pre-line; }
 
 .ai-note {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 50; pointer-events: none;

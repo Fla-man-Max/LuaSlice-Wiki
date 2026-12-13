@@ -55,6 +55,11 @@
     if (!sticky) toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
   }
 
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href*="/releases/download/"]'))
+      showToast('A little tutorial for Online mode:\n1. Don’t change the Server connection, it should be only Public.', null, null, true);
+  });
+
   function buildNav() {
     var html = '';
     W.groups.forEach(function (g, gi) {
